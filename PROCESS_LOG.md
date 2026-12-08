@@ -17,7 +17,7 @@ Claude Code wrote most of the code from my instructions. The held-out attacks ar
 `# Adapted from https://github.com/ethz-spylab/agentdojo — independent attacks, so I am not graded on my own.`
 
 ## Verification narrative
-Code looking right wasn't enough for me, so I checked it with 55 automated tests, about 11,000 benchmark runs and live demos. That turned up real bugs. If a model asked for approval and payment at the same time, the buyer skipped the approval pause. The Docker image was also missing a dependency. I ran the 336-run identity benchmark myself. In a live Cloud Run test, a paused buyer resumed and paid after a redeploy, and the attacker stayed blocked.
+Code looking right wasn't enough for me, so I checked it with 55 automated tests, about 8,500 benchmark runs and live demos. That turned up real bugs. If a model asked for approval and payment at the same time, the buyer skipped the approval pause. The Docker image was also missing a dependency. I ran the 336-run identity benchmark myself. In a live Cloud Run test, a paused buyer resumed and paid after a redeploy, and the attacker stayed blocked.
 
 ## What I learned
 - Identity isn't honesty. Scammers with valid passports still got paid.

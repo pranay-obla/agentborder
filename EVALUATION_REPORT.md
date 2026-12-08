@@ -62,7 +62,8 @@ by AgentBorder. Latency per crossing and classifier calls and tokens.
 **Sample sizes.** Every model × setup has 130/130 valid dev runs and 78/78 valid held-out runs
 (errored runs, mostly local tool-call parse errors and API rate limits, were rerun until valid).
 Haiku and Luna no-protection dev runs have 3 repetitions (390 runs); the rest are single runs.
-About 11,000 benchmark runs in total.
+About 8,500 valid runs in total: 4,420 dev, 2,340 held-out, 982 adaptive attempts, 416 in the officer
+rerun and 336 in the identity check.
 
 ## 3. Results
 

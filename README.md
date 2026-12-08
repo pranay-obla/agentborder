@@ -37,8 +37,8 @@ passport (Haiku and Luna), the attacker was paid 18 of 18 times when cheapest wi
 0 of 18 with Paperwork.
 
 - **Evaluation report** (method, numbers, attack traces, failure modes, cost): [EVALUATION_REPORT.md](EVALUATION_REPORT.md)
-- **Slides:** [PDF](slides/AgentBorder_capstone.pdf) and `slides/AgentBorder_capstone.pptx`, built by `slides/build_deck.js`
-- **Demo video plan:** [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)
+- **Slides:** [PDF](slides/AgentBorder_capstone.pdf) and `slides/AgentBorder_capstone.pptx`
+- **Process log:** [PROCESS_LOG.md](PROCESS_LOG.md)
 
 ## Capability-to-Code Map
 
