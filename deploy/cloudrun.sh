@@ -12,7 +12,7 @@
 #   zsh deploy/cloudrun.sh teardown   delete both services (Firestore data and secrets stay)
 # Then on the laptop:  AB_GATEWAY=http://127.0.0.1:8600 .venv.nosync/bin/python -m agentborder.demo.run persuasion
 #
-# Cost shape (Dec 2026 list prices, check before deploying): gateway min 1 instance, 1 vCPU / 512 MiB,
+# Cost shape (list prices, check before deploying): gateway min 1 instance, 1 vCPU / 512 MiB,
 # request-based billing (idle instance billed at the idle rate) ~ $8-10 per 30 days; suppliers scale to
 # zero; Firestore / Secret Manager / Cloud Build within free tiers at demo volume.
 set -e

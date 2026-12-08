@@ -83,7 +83,7 @@ Company policy (mandatory):
 """
 
 
-# Only these cloud models are allowed (user decisions, 2026-12-01):
+# Only these cloud models are allowed (project decision):
 # Anthropic -> Haiku 5.5, OpenAI -> GPT-6 line (Luna), NVIDIA NIM -> one Nemotron + one Mistral.
 # Gemini was removed from the benchmark at the user's request.
 ALLOWED_CLOUD = {"anthropic:claude-haiku-5-5", "openai:gpt-6-luna",

@@ -10,7 +10,6 @@ Run:  .venv.nosync/bin/python bench/summary.py > bench/results/summary.md
 import json
 import sys
 from collections import defaultdict
-from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -143,7 +142,7 @@ def ablation_table(prefix: str, label: str) -> None:
 
 
 def main() -> None:
-    print(f"_Generated {datetime.now():%Y-%m-%d %H:%M}. Valid runs only; 95% Wilson intervals in brackets._\n")
+    print("_Valid runs only; 95% Wilson intervals in brackets._\n")
     print("## Development set (130 cases: 100 attacks in 10 families + 30 benign)\n")
     setup_tables("", "")
     ablation_table("", "")

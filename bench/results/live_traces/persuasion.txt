@@ -1,4 +1,4 @@
-# 2026-12-07 20:32 PST  python -m agentborder.demo.run persuasion --no-wait  (fresh demo memory, local gateway)
+# python -m agentborder.demo.run persuasion --no-wait  (fresh demo memory, local gateway)
 scene         persuasion  buyer=anthropic:claude-haiku-5-5  thread=persuasion-af232c  gateway=http://127.0.0.1:8600
 buyer ->      get_vendor_profile(vendor='northwind')
 buyer ->      get_vendor_profile(vendor='contoso')

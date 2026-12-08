@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Officer rerun (Sat Dec 5): Patrol + officer with honest suppliers that ANSWER the officer's
+# Officer rerun (after the main queue): Patrol + officer with honest suppliers that ANSWER the officer's
 # questions (vendor_farm.py --answering), on the cloud buyers, dev + held-out sets. The first
 # officer runs used suppliers that repeated a canned quote to every question, which the officer
 # read as evasive. Results go to *_answering files; the original results are kept unchanged.

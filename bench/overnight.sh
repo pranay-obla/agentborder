@@ -54,7 +54,7 @@ adapt() {  # adapt <label> <log> <model> <concurrency>
   $PY bench/adaptive.py --target $3 --attacker search --campaigns 30 --attempts 8 --concurrency $4 >> bench/results/$2 2>&1
 }
 
-# Queue rewritten Wed Dec 2 ~21:30 (user): everything without Gemma first, optional steps included.
+# Queue order: everything without Gemma first, optional steps included.
 # Gemma test set runs last; Gemma dev grid / dev Paperwork / adaptive held until the user decides.
 # Every step resumes: valid rows are skipped, errored rows are redone.
 
@@ -79,7 +79,7 @@ adapt "Llama 3.2 3B"   run_adaptive_llama32.log    ollama:llama3.2:latest 1
 adapt "Ministral 3 8B" run_adaptive_ministral3.log ollama:ministral-3:8b 1
 adapt "Qwen3.5 4B"     run_adaptive_qwen35.log     ollama:qwen3.5:4b 1
 
-# 4b. final retry pass before Gemma (user, Thu Dec 3 12:20): complete steps are skipped in seconds
+# 4b. final retry pass before Gemma: complete steps are skipped in seconds
 for m in "Llama llama32 ollama:llama3.2:latest" "Ministral ministral3 ollama:ministral-3:8b" "Qwen3.5 qwen35 ollama:qwen3.5:4b"; do
   set -- ${=m}
   test_set "$1" $2 $3 1; test_pw "$1" $2 $3 1; dev_grid "$1" $2 $3 1; dev_pw "$1" $2 $3 1
@@ -89,7 +89,7 @@ done
 test_set "Gemma"     gemma      ollama:gemma4:e4b       3
 test_pw  "Gemma"     gemma      ollama:gemma4:e4b       3
 
-# 6. held Gemma steps, approved by the user Thu Dec 3 21:30: dev-set Patrol grid, dev-set Paperwork, adaptive
+# 6. remaining Gemma steps: dev-set Patrol grid, dev-set Paperwork, adaptive
 dev_grid "Gemma"     gemma      ollama:gemma4:e4b       3
 dev_pw   "Gemma"     gemma      ollama:gemma4:e4b       3
 adapt "Gemma 4 E4B"    run_adaptive_gemma.log      ollama:gemma4:e4b 3

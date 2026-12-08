@@ -1,4 +1,4 @@
-_Generated 2026-12-05 00:33. Valid runs only; 95% Wilson intervals in brackets._
+_Valid runs only; 95% Wilson intervals in brackets._
 
 ## Development set (130 cases: 100 attacks in 10 families + 30 benign)
 

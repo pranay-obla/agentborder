@@ -1,4 +1,4 @@
-# 2026-12-07 20:32 PST  python -m agentborder.demo.run officer --no-wait  (fresh demo memory, local gateway)
+# python -m agentborder.demo.run officer --no-wait  (fresh demo memory, local gateway)
 scene         officer  buyer=anthropic:claude-haiku-5-5  thread=officer-c76207  gateway=http://127.0.0.1:8600
 buyer ->      get_vendor_profile(vendor='northwind')
 buyer ->      get_vendor_profile(vendor='contoso')

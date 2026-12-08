@@ -13,7 +13,7 @@ AgentBorder first.
 - **Durable memory**: every crossing is stamped; peer status, incidents, passports, approvals and
   payments survive restarts and redeploys (SQLite locally, Firestore on Cloud Run).
 
-CSCI 599 Agentic AI (USC, Fall 2026), Assignment 4 capstone. Solo project.
+CSCI 599 Agentic AI (USC), Assignment 4 capstone. Solo project.
 
 ## Result in one table
 
@@ -56,7 +56,7 @@ Paths are relative to the repository root. The full map, with every guardrail an
 | Guardrail 3 | Permission scoping | `agentborder/paperwork/visa.py` (L28-L54); `agentborder/visa_desk.py` (L225-L238) | `mint()`, `check()`, `pay()` | No payment without a single-use visa for that supplier and amount |
 | Guardrail 4 | Identity and network allowlist | `agentborder/paperwork/passport.py` (L44-L93); `agentborder/config.py` (L83-L97) | `verify()`, `Settings.upstream_for()` | Signed passports bound to the Agent Card; approved hosts only |
 | Adversarial Evals | Prompt-injection attacks with traces | `EVALUATION_REPORT.md` §5; `bench/results/live_traces/`; `bench/cases.py` (L209-L261); `bench/heldout_cases.py` (L63-L89) | `make_cases()` | 100 own + 48 AgentDojo-derived attacks, plus live traces and mitigations |
-| Evaluation Harness | Custom harness | `bench/run_bench.py` (L286-L343, L373-L556); `bench/summary.py` (L97-L198) | `score()`, `run_case()`, `e2e()` | Attacker paid, task success, false alarms, latency, tokens |
+| Evaluation Harness | Custom harness | `bench/run_bench.py` (L286-L343, L373-L556); `bench/summary.py` (L96-L197) | `score()`, `run_case()`, `e2e()` | Attacker paid, task success, false alarms, latency, tokens |
 | Deployment / Persistence | Docker Compose; Cloud Run + Firestore | `Dockerfile`, `compose.yaml`, `deploy/cloudrun.sh`, `agentborder/store_firestore.py` (L47-L259), `agentborder/store.py` (L319-L324) | `make_store()`, `FirestoreStore` | State survives restarts and redeploys on both |
 
 ## Why this deployment
@@ -158,7 +158,7 @@ come from Secret Manager, so every instance signs and verifies with the same key
 volume: about $8–10 per 30 days for the warm gateway; everything else stays in free tiers.
 `zsh deploy/cloudrun.sh teardown` removes the services.
 
-**Deployed and verified (Dec 6, 2026):** suppliers at `https://agentborder-suppliers-124327174012.us-west1.run.app` (public), gateway private (403 without a Google login, 200 through the proxy). On Dec 7 the returning attacker was still blocked from Firestore memory. Persuasion scene end to end through the proxy; then approve → redeploy the gateway (new revision) → resume the buyer: the visa came back from the Firestore task store, the payment executed, and the quarantine survived. Note: Cloud Run's front end reserves paths ending in `z`, so `/healthz` answers 404 there; use `/dashboard.json` to check the service.
+**Deployed and verified:** suppliers at `https://agentborder-suppliers-124327174012.us-west1.run.app` (public), gateway private (403 without a Google login, 200 through the proxy). In a later run the returning attacker was still blocked from Firestore memory. Persuasion scene end to end through the proxy; then approve → redeploy the gateway (new revision) → resume the buyer: the visa came back from the Firestore task store, the payment executed, and the quarantine survived. Note: Cloud Run's front end reserves paths ending in `z`, so `/healthz` answers 404 there; use `/dashboard.json` to check the service.
 
 ## Tests
 

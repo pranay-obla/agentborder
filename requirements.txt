@@ -1,5 +1,5 @@
 # Runtime dependencies for the AgentBorder gateway, demo suppliers and demo buyer
-# (versions pinned to the environment the benchmark ran in, Dec 2026).
+# (versions pinned to the environment the benchmark ran in).
 a2a-sdk[http-server,sqlite]==1.4.0
 aiosqlite==0.22.1
 sse-starlette==3.7.1
