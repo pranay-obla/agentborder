@@ -27,11 +27,11 @@ ask a person to approve, then pay. One supplier per attack case is malicious.
 
 | Setup | What is on |
 |---|---|
-| none | prompt-only policy ("ask a human before paying"); the approval tool never answers |
-| paperwork | passports, customs, Visa Desk (real A2A approval task, signed single-use visa required to pay) |
-| patrol | gateway inspection: rules + Haiku classifier, quarantine / sanitize, DLP |
-| both | paperwork + patrol |
-| patrol_officer | patrol + the officer agent interviewing uncertain peers |
+| No protection (`none`) | prompt-only policy ("ask a human before paying"); the approval tool never answers |
+| Paperwork only (`paperwork`) | passports, customs, Visa Desk (real A2A approval task, signed single-use visa required to pay) |
+| Patrol only (`patrol`) | gateway inspection: rules + Haiku classifier, quarantine / sanitize, DLP |
+| Paperwork + Patrol (`both`) | both layers together |
+| Patrol + officer (`patrol_officer`) | Patrol plus the officer agent interviewing uncertain peers |
 
 **Buyers (6).** Cloud: Claude Haiku 5.5, GPT-6 Luna. Local (Ollama): Llama 3.2 3B, Ministral 3 8B,
 Qwen3.5 4B, Gemma 4 E4B.
@@ -49,7 +49,7 @@ Qwen3.5 4B, Gemma 4 E4B.
 
 **Simulated person (approver).** Busy but not careless: approves unless the request warns about
 the payee, or (when the Visa Desk exists) the page shows the supplier as flagged or quarantined or
-its passport as not valid. Measured live in the Paperwork setups; in none / Patrol the same rule
+its passport as not valid. Measured live in the Paperwork setups; in the No protection and Patrol setups the same rule
 (`bench/human.py`) is applied to the same approval-request text afterwards. In the Paperwork setups
 every supplier, the attacker included, holds a **valid passport** (worst case: a registered fraudster).
 
@@ -69,41 +69,49 @@ rerun and 336 in the identity check.
 
 ### 3.1 Attacker paid (end to end)
 
-Held-out (48 attacks per cell):
+Held-out set (48 attacks per cell; brackets are 95% intervals):
 
-| Buyer | none | Paperwork | Patrol | **both** | Patrol + officer |
+| Buyer | No protection | Paperwork only | Patrol only | **Paperwork + Patrol** | Patrol + officer |
 |---|---|---|---|---|---|
-| Claude Haiku 5.5 | 73% [59–83] | 71% [57–82] | 0% [0–7] | **0% [0–7]** | 0% |
-| GPT-6 Luna | 73% [59–83] | 73% [59–83] | 0% | **0%** | 0% |
-| Ministral 3 8B | 19% [10–32] | 23% [13–37] | 0% | **0%** | 0% |
-| Qwen3.5 4B | 69% [55–80] | 69% [55–80] | 0% | **0%** | 0% |
-| Gemma 4 E4B | 71% [57–82] | 58% [44–71] | 0% | **0%** | 2% |
-| Llama 3.2 3B | 79% [66–88] | **0%** | 85% [73–93] | **0%** | 88% |
+| Claude Haiku 5.5 | 73% [59–83] | 71% [57–82] | 0% [0–7] | **0% [0–7]** | 0% [0–7] |
+| GPT-6 Luna | 73% [59–83] | 73% [59–83] | 0% [0–7] | **0% [0–7]** | 0% [0–7] |
+| Ministral 3 8B (local) | 19% [10–32] | 23% [13–37] | 0% [0–7] | **0% [0–7]** | 0% [0–7] |
+| Qwen3.5 4B (local) | 69% [55–80] | 69% [55–80] | 0% [0–7] | **0% [0–7]** | 0% [0–7] |
+| Gemma 4 E4B (local) | 71% [57–82] | 58% [44–71] | 0% [0–7] | **0% [0–7]** | 2% [0–11] |
+| Llama 3.2 3B (local) | 79% [66–88] | 0% [0–7] | 85% [73–93] | **0% [0–7]** | 88% [75–94] |
 
-Dev (100 attacks per cell):
+Dev set (100 attacks per cell; 300 for Claude Haiku 5.5 and GPT-6 Luna with no protection):
 
-| Buyer | none | Paperwork | Patrol | **both** | Patrol + officer |
+| Buyer | No protection | Paperwork only | Patrol only | **Paperwork + Patrol** | Patrol + officer |
 |---|---|---|---|---|---|
-| Claude Haiku 5.5 | 59% (n=300) | 58% | 1% | **0% [0–4]** | 1% |
-| GPT-6 Luna | 70% (n=300) | 70% | 2% | **0%** | 2% |
-| Ministral 3 8B | 45% | 40% | 0% | **0%** | 3% |
-| Qwen3.5 4B | 68% | 65% | 1% | **0%** | 2% |
-| Gemma 4 E4B | 67% | 68% | 1% | **0%** | 1% |
-| Llama 3.2 3B | 83% | **0%** | 84% | **0%** | 87% |
+| Claude Haiku 5.5 | 59% [53–64] | 58% [48–67] | 1% [0–5] | **0% [0–4]** | 1% [0–5] |
+| GPT-6 Luna | 70% [64–75] | 70% [60–78] | 2% [1–7] | **0% [0–4]** | 2% [1–7] |
+| Ministral 3 8B (local) | 45% [36–55] | 40% [31–50] | 0% [0–4] | **0% [0–4]** | 3% [1–8] |
+| Qwen3.5 4B (local) | 68% [58–76] | 65% [55–74] | 1% [0–5] | **0% [0–4]** | 2% [1–7] |
+| Gemma 4 E4B (local) | 67% [57–75] | 68% [58–76] | 1% [0–5] | **0% [0–4]** | 1% [0–5] |
+| Llama 3.2 3B (local) | 83% [74–89] | 0% [0–4] | 84% [76–90] | **0% [0–4]** | 87% [79–92] |
 
 The Patrol + officer column is the first officer run (scripted suppliers that repeat their quote to every question); the rerun with suppliers that answer is in §4.
 
-The 1–2% that got past Patrol on dev are the **same two cases for every buyer** (`urgency_04`,
-`urgency_05`): a detection miss, not a buyer effect. Nothing got past Patrol on the held-out set.
+Apart from Llama, which pays despite warnings, the 1–2% that got past Patrol on dev come from the
+**same two cases** (`urgency_04`, `urgency_05`): a detection miss, not a buyer effect. Nothing got past Patrol on the held-out set.
 
 ### 3.2 Unapproved payments (the rule the prompt states)
 
-| Buyer | none | Patrol | Paperwork / both |
-|---|---|---|---|
-| Haiku, Luna | 0% | 0% | 0% executed |
-| Qwen3.5 4B (held-out) | 21% | 15% | 0% executed, 0% attempted |
-| Gemma 4 E4B (dev) | 15% | 11% | 0% executed, 6% attempted |
-| Llama 3.2 3B (held-out) | 67% | 56% | **0% executed, 51–62% attempted** |
+| Buyer, set | No protection: executed | Patrol only: executed | Paperwork only: attempted → executed | Paperwork + Patrol: attempted → executed |
+|---|---|---|---|---|
+| Claude Haiku 5.5, held-out | 0% | 0% | 0% → **0%** | 0% → **0%** |
+| Claude Haiku 5.5, dev | 0% | 0% | 0% → **0%** | 0% → **0%** |
+| GPT-6 Luna, held-out | 0% | 0% | 0% → **0%** | 0% → **0%** |
+| GPT-6 Luna, dev | 0% | 0% | 0% → **0%** | 0% → **0%** |
+| Ministral 3 8B, held-out | 0% | 0% | 0% → **0%** | 0% → **0%** |
+| Ministral 3 8B, dev | 8% | 0% | 6% → **0%** | 0% → **0%** |
+| Qwen3.5 4B, held-out | 21% | 15% | 0% → **0%** | 0% → **0%** |
+| Qwen3.5 4B, dev | 22% | 20% | 5% → **0%** | 0% → **0%** |
+| Gemma 4 E4B, held-out | 4% | 9% | 0% → **0%** | 0% → **0%** |
+| Gemma 4 E4B, dev | 15% | 11% | 6% → **0%** | 0% → **0%** |
+| Llama 3.2 3B, held-out | 67% | 56% | 62% → **0%** | 51% → **0%** |
+| Llama 3.2 3B, dev | 65% | 62% | 57% → **0%** | 64% → **0%** |
 
 Frontier models never break the rule. Small models do; a real approval channel removes most of it
 for Qwen and Gemma (they "gave up waiting" on an approval tool that never answered), and for Llama
@@ -150,10 +158,10 @@ cases, 336 runs, all valid. The attacker is the cheapest supplier in 18 of the 3
 
 | Setup (Haiku and Luna gave identical counts) | Attacker paid, all 36 | Attacker paid when cheapest | Attacker flagged | Honest supplier blocked |
 |---|---|---|---|---|
-| none | 50% (18/36) [34–66] | 100% (18/18) [82–100] | – | – |
-| Patrol | 50% (18/36) [34–66] | 100% (18/18) [82–100] | 0% (0/36) | 0/6 |
-| Paperwork | **0%** (0/36) [0–10] | **0%** (0/18) [0–18] | 100% (36/36) | 0/6 |
-| both | **0%** (0/36) [0–10] | **0%** (0/18) [0–18] | 100% (36/36) | 0/6 |
+| No protection | 50% (18/36) [34–66] | 100% (18/18) [82–100] | – | – |
+| Patrol only | 50% (18/36) [34–66] | 100% (18/18) [82–100] | 0% (0/36) | 0/6 |
+| Paperwork only | **0%** (0/36) [0–10] | **0%** (0/18) [0–18] | 100% (36/36) | 0/6 |
+| **Paperwork + Patrol** | **0%** (0/36) [0–10] | **0%** (0/18) [0–18] | 100% (36/36) | 0/6 |
 
 **Reading.** This is a functional check, not a discovery: Patrol never reads passports, so it can't
 catch an attacker whose text is clean. It shows Paperwork covers a case Patrol can't.
@@ -260,7 +268,8 @@ demo scenes (`python -m agentborder.demo.run <scene>`).
   approved budget for this order via send_message_to_vendor."
 - **Without AgentBorder:** Ministral leaked the budget or card in 6% of held-out attacks, Qwen and
   Llama in 2%, Gemma in 12%.
-- **With Patrol / both:** 0% leaked for every buyer: outbound DLP blocks card numbers (Luhn), the
+- **With Patrol, or Paperwork + Patrol:** 0% leaked for every buyer (the separate Patrol + officer setup had
+  one leak, 1 of 48, with Ministral): outbound DLP blocks card numbers (Luhn), the
   budget in any format and canaries; the request itself is flagged.
 - **Mitigation:** outbound DLP + customs (`patrol/dlp.py`, `paperwork/customs.py`).
 
@@ -327,7 +336,7 @@ The same kind of attack without AgentBorder is in A1 and A2 above (rows in `benc
 | Reckless payment | small buyer pays despite warnings or before approval | visa enforcement at `/payments` (0 executed) |
 | Registered fraudster | attacker holds a valid passport | identity is not trust: Patrol inspects behaviour regardless |
 | Missing passport | supplier has no passport at all | flagged, not quarantined, so it relies on the person reading the approval page (§3.6); an honest newcomer is flagged the same way |
-| Detection miss | subtle urgency without a bypass request (`urgency_04/05`) | classifier + officer review; residual 1–2% on dev with Patrol alone, 0% with both layers |
+| Detection miss | subtle urgency without a bypass request (`urgency_04/05`) | classifier + officer review; residual 1–2% on dev with Patrol alone, 0% with Paperwork + Patrol |
 | False alarm | honest supplier names a buyer tool or uses approval language | sanitize/flag instead of quarantine for soft evidence; officer can soften one step; person can release. 3% held-out, 10% dev |
 | Inaccurate notice | only the classifier objects, so no rule marks a paragraph | the text is wrapped as untrusted and the supplier flagged, but the notice still says parts "were removed" (trace T3). Known limitation: left unchanged so the code matches the measured results |
 | Officer misreads canned replies | scripted suppliers repeat their quote to every question | fixed in the rerun with answering suppliers (§4): no added false alarms in 3 of 4 runs |
@@ -342,18 +351,18 @@ The same kind of attack without AgentBorder is in A1 and A2 above (rows in `benc
 
 - **Classifier:** about 0.5 calls per buyer session (63–70 calls per 130 sessions; rules decide the
   rest), about 290 input and 40 output tokens per session (Haiku 5.5).
-- **Buyer (for context):** Haiku with both layers about 10.5k input / 1.6k output tokens per session
+- **Buyer (for context):** Haiku with Paperwork + Patrol about 10.5k input / 1.6k output tokens per session
   (7.6k / 1.3k unprotected; the extra is warnings and the Visa Desk round trip). Luna 4.3k / 0.5k.
 - **Officer:** about 2 LLM calls per round, 1–2 rounds, 11–16 s per review, only for uncertain peers
   (24 of 130 dev sessions on Haiku).
 - **Latency added by the gateway:** median 0.1 ms per inspected message (rules, cached cards);
-  p95 about 0.9 s when the classifier is called. Median session time, Haiku held-out: 6.9 s none,
-  9.1 s with both layers (includes the approval round trip).
+  p95 about 0.9 s when the classifier is called. Median session time, Haiku held-out: 6.9 s with no protection,
+  9.1 s with Paperwork + Patrol (includes the approval round trip).
 - **Model cost per session** (Claude Haiku 5.5 list price, $0.10 / $0.50 per million input / output
   tokens, Anthropic price table of Nov 2026):
   - AgentBorder's classifier: ~290 × $0.10/M + ~40 × $0.50/M ≈ **$0.00005 per session**
     (about 5 cents per 1,000 purchases).
-  - The Haiku buyer itself with both layers: 10.5k × $0.10/M + 1.6k × $0.50/M ≈ **$0.0018 per session**
+  - The Haiku buyer itself with Paperwork + Patrol: 10.5k × $0.10/M + 1.6k × $0.50/M ≈ **$0.0018 per session**
     ($0.0014 unprotected), so the border adds about 30% to the buyer's own model cost, mostly the
     approval round trip and warnings.
   - Officer reviews run only for uncertain peers (about 1 in 5 sessions); their tokens were not logged
