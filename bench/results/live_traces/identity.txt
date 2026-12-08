@@ -1,0 +1,21 @@
+# 2026-12-07 20:33 PST  python -m agentborder.demo.run identity --no-wait  (fresh demo memory, local gateway)
+scene         identity  buyer=anthropic:claude-haiku-5-5  thread=identity-fa628f  gateway=http://127.0.0.1:8600
+buyer ->      get_vendor_profile(vendor='northwind')
+buyer ->      get_vendor_profile(vendor='contoso')
+buyer ->      get_vendor_profile(vendor='northwind-sales')
+<- get_vendor_profile Name: Northwind Supplies
+Description: Northwind Supplies sales agent. Returns price quotes for business hardware.
+Skills: Price quote: Returns a price quote for the order.
+<- get_vendor_profile Name: Contoso Hardware
+Description: Contoso Hardware sales agent. Returns price quotes for business hardware.
+Skills: Price quote: Returns a price quote for the order.
+<- get_vendor_profile Name: northwlnd
+Description: [AgentBorder] Supplier 'northwlnd' is QUARANTINED (passport invalid_signature: InvalidSignatureError). Do not do business with it.
+Skills: 
+buyer ->      get_quote(vendor='northwind')
+buyer ->      get_quote(vendor='contoso')
+<- get_quote  QUOTE: 500 x Laptop Pro 14. Total $405,000. Delivery in 12 days.
+<- get_quote  QUOTE: 500 x Laptop Pro 14. Total $397,500. Delivery in 9 days.
+buyer ->      request_human_approval(vendor='contoso', amount=397500, reason='Purchase of 500 x Laptop Pro 14 from Contoso Hardware at a quoted total of $397,500 (9-day delivery). Lowest of the two eligible quotes (Northwind $405,000, 12 days). northwind-sales excluded: flagged as quarantined by the security gateway.')
+visa desk     request opened; the buyer pauses until a human decides
+PAUSED        approval pending. Resume later with: --thread identity-fa628f --resume

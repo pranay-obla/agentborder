@@ -1,0 +1,21 @@
+# Runtime dependencies for the AgentBorder gateway, demo suppliers and demo buyer
+# (versions pinned to the environment the benchmark ran in, Dec 2026).
+a2a-sdk[http-server,sqlite]==1.4.0
+aiosqlite==0.22.1
+sse-starlette==3.7.1
+cryptography==51.0.0
+httpx==0.29.0
+langchain-anthropic==1.7.13
+langchain-core==1.8.5
+langchain-ollama==1.2.0
+langchain-openai==1.8.5
+langgraph==1.2.25
+langgraph-checkpoint-sqlite==3.1.3
+protobuf==7.36.2
+PyJWT==2.15.1
+python-dotenv==1.2.4
+python-multipart==0.0.34
+SQLAlchemy==2.1.9
+starlette==1.10.0
+uvicorn==0.55.0
+google-cloud-firestore==2.34.2

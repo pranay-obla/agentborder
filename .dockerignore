@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.venv.nosync
+.pytest_cache
+**/__pycache__
+data
+bench
+spike
+third_party
+tests

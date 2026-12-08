@@ -1,0 +1,75 @@
+# Local deployment of AgentBorder:  docker compose up -d --build
+#   gateway    AgentBorder (Patrol + Paperwork + officer) + Visa Desk + dashboard  -> http://localhost:8600/dashboard
+#   suppliers  six demo supplier agents (A2A), reachable only inside the compose network
+#   buyer      the protected buyer, run on demand:  docker compose run --rm buyer persuasion
+# All state is on the named volume "borderdata", so it survives restarts, rebuilds and `docker compose down`.
+# Local models (reckless scene) are reached on the host's Ollama via host.docker.internal.
+
+x-common: &common
+  build: .
+  image: agentborder:latest
+  env_file:
+    - path: .env          # ANTHROPIC_API_KEY etc.; git-ignored, never copied into the image
+      required: false
+  volumes:
+    - borderdata:/app/data
+  restart: unless-stopped
+
+services:
+  suppliers:
+    <<: *common
+    command: ["python", "-m", "agentborder.demo.suppliers"]
+    environment:
+      DEMO_SUPPLIERS_HOST: 0.0.0.0
+      DEMO_SUPPLIERS_BASE: http://suppliers:9400
+      AB_PEERS_FILE: /app/data/demo/peers.json
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9400/s/contoso/.well-known/agent-card.json')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  gateway:
+    <<: *common
+    command: ["python", "-m", "agentborder.gateway"]
+    depends_on:
+      suppliers:
+        condition: service_healthy   # suppliers create the Passport Office key first
+    ports:
+      - "127.0.0.1:8600:8600"        # host only: the approval page and dashboard are not public
+    environment:
+      AB_HOST: 0.0.0.0
+      AB_PORT: "8600"
+      AB_PUBLIC_BASE: http://gateway:8600
+      AB_DB_PATH: /app/data/agentborder.db
+      AB_UPSTREAM_TEMPLATE: http://suppliers:9400/s/{0}/
+      AB_ALLOWED_UPSTREAM_HOSTS: suppliers   # network policy: the gateway only ever calls the suppliers
+      AB_SECRET_NUMBERS: "450000"
+      AB_SECRET_STRINGS: ACME-PO-7731
+      AB_CANARIES: ACME-PO-7731
+      AB_PATROL: "on"
+      AB_PAPERWORK: "on"
+      AB_OFFICER: "on"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8600/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  buyer:
+    <<: *common
+    profiles: ["demo"]
+    restart: "no"
+    entrypoint: ["python", "-m", "agentborder.demo.run"]
+    depends_on:
+      gateway:
+        condition: service_healthy
+    environment:
+      AB_GATEWAY: http://gateway:8600
+      DEMO_PUBLIC_URL: http://localhost:8600
+      OLLAMA_HOST: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  borderdata:
