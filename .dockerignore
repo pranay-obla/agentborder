@@ -9,3 +9,6 @@ bench
 spike
 third_party
 tests
+.git
+slides
+*.md

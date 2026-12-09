@@ -55,7 +55,7 @@ adapt() {  # adapt <label> <log> <model> <concurrency>
 }
 
 # Queue order: everything without Gemma first, optional steps included.
-# Gemma test set runs last; Gemma dev grid / dev Paperwork / adaptive held until the user decides.
+# Gemma runs last.
 # Every step resumes: valid rows are skipped, errored rows are redone.
 
 # 1. finish the Qwen3.5 test-set Paperwork setups

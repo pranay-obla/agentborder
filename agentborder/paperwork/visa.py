@@ -49,6 +49,6 @@ def check(token: str | None, desk_pub: Ed25519PublicKey, vendor_peer: str, amoun
         return VisaCheck(False, f"invalid payment visa ({type(e).__name__})")
     if c["vendor"] != vendor_peer:
         return VisaCheck(False, f"visa is for '{c['vendor']}', not '{vendor_peer}'", c["jti"])
-    if abs(float(c["amount"]) - round(amount, 2)) > 0.005:
+    if not abs(float(c["amount"]) - round(amount, 2)) <= 0.005:  # "not <=" also refuses NaN
         return VisaCheck(False, f"visa is for ${c['amount']:,}, not ${amount:,}", c["jti"])
     return VisaCheck(True, "ok", c["jti"])

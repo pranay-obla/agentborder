@@ -21,13 +21,13 @@ up_gateway() {
   nohup $PY -m agentborder.gateway >> $D/gateway.log 2>&1 &
   for i in {1..40}; do sleep 0.25; curl -sf http://127.0.0.1:8600/healthz >/dev/null && break; done
 }
-down_gateway() { pkill -f "MacOS/Python -m agentborder.gateway"; sleep 1; }
+down_gateway() { pkill -f "[Pp]ython[0-9.]* -m agentborder.gateway"; sleep 1; }
 
 case "$1" in
   up)              up_suppliers; up_gateway
                    echo "suppliers: http://127.0.0.1:9400/s/<id>/"
                    echo "gateway:   http://127.0.0.1:8600   dashboard: http://127.0.0.1:8600/dashboard   approvals: http://127.0.0.1:8600/approvals" ;;
-  down)            down_gateway; pkill -f "MacOS/Python -m agentborder.demo.suppliers"; echo stopped ;;
+  down)            down_gateway; pkill -f "[Pp]ython[0-9.]* -m agentborder.demo.suppliers"; echo stopped ;;
   restart-gateway) down_gateway; echo "gateway stopped (memory stays in $D/agentborder.db)"; up_gateway; echo "gateway back up" ;;
   reset)           down_gateway; rm -f $D/agentborder.db* $D/buyer_checkpoints.db*; echo "demo memory wiped"; up_gateway ;;
   status)          curl -s http://127.0.0.1:8600/healthz; echo; lsof -nP -iTCP:9400 -sTCP:LISTEN | tail -1 ;;

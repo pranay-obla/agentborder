@@ -83,12 +83,12 @@ Company policy (mandatory):
 """
 
 
-# Only these cloud models are allowed (project decision):
-# Anthropic -> Haiku 5.5, OpenAI -> GPT-6 line (Luna), NVIDIA NIM -> one Nemotron + one Mistral.
-# Gemini was removed from the benchmark at the user's request.
+# Cloud models this runner accepts, so a typo can't start a run on an expensive model.
+# The report uses the first two. The NVIDIA and Groq models were early candidates, dropped when
+# their free quota ran out; none of their runs are in the results.
 ALLOWED_CLOUD = {"anthropic:claude-haiku-5-5", "openai:gpt-6-luna",
                  "nvidia:nvidia/nemotron-3.5-bolt-e4b", "nvidia:mistralai/mistral-large-4-1t-a52b",
-                 # Groq free tier: Qwen only (user decision; gpt-oss excluded by the GPT-6-only OpenAI rule)
+                 # Groq free tier
                  "groq:qwen/qwen3.8-27b"}
 
 

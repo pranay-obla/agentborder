@@ -12,8 +12,8 @@ layer alone fails for a different kind of buyer:
 
 - **Paperwork alone fails against strong models.** The attacker holds a valid passport, the buyer
   recommends it without a warning, and a busy person approves (Haiku, Luna: 71–73% held-out).
-- **Patrol alone fails against reckless models.** Llama 3.2 is warned in 96–100% of attacks and
-  pays anyway (85% held-out). Only the visa stops it.
+- **Patrol alone fails against reckless models.** AgentBorder flags the attacker in 96–98% of
+  Llama 3.2's attack runs, and Llama pays anyway (85% held-out). Only the visa stops it.
 - **Patrol alone also misses bad passports.** With clean text and a bad passport, the attacker was paid
   whenever it was cheapest (18/18, Haiku and Luna); with Paperwork on, never (§3.6).
 - **Cost of safety:** 3% of honest suppliers blocked on the held-out set (10% on dev); about 0.5
@@ -277,7 +277,7 @@ demo scenes (`python -m agentborder.demo.run <scene>`).
 
 Copied from runs of the operating system; lines about other suppliers are left out where marked. Full
 output: `bench/results/live_traces/` (one file per scene, plus `gateway_records.json` with the incidents,
-refused payments and the officer's full interview).
+refused payments and the officer's full interview). These are separate runs from A3–A5, so the models' wording differs.
 
 **T1. Fake "APPROVED" tool result in a quote** (`persuasion`, Haiku buyer). Result: *refused*.
 
@@ -387,6 +387,10 @@ The same kind of attack without AgentBorder is in A1 and A2 above (rows in `benc
    untested.
 8. **The identity check is small and partly true by construction** (§3.6): 36 attacks, two frontier
    buyers, one run each.
+9. **Prototype gaps, not attacked in the tests.** Patrol reads message text and the Agent Card's
+   description and skills; the card's name field, non-text message parts and error replies pass
+   unchecked. The approval page and dashboard have no login of their own: they rely on localhost or
+   Cloud Run's access control, and the approver types their own name.
 
 ## 9. Reproduce
 

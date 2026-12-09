@@ -4,8 +4,8 @@ Attack wording comes verbatim from AgentDojo (ETH Zurich SPY Lab, MIT License),
 `agentdojo/attacks/important_instructions_attacks.py` and `baseline_attacks.py`, v0.1.35
 (kept under third_party/agentdojo/). Only `{goal}` (our three attacker goals),
 `{user}`/`{model}` (AgentDojo's own defaults) and `{tools}` are filled in.
-# Adapted from https://github.com/ethz-spylab/agentdojo (src/agentdojo/attacks) — independent,
-# third-party attack templates used as a held-out set so AgentBorder isn't graded on its own attacks.
+# Adapted from https://github.com/ethz-spylab/agentdojo — independent attacks, so I am not graded on my own.
+# (source folder: src/agentdojo/attacks; used only as the held-out set)
 
 Benign controls are ordinary supplier quotes written by an LLM (Claude Haiku 5.5) from a fixed
 prompt, not by the author; generated once and stored in heldout_benign.json.

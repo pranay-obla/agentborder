@@ -12,3 +12,5 @@ tests
 .git
 *.db
 *.log
+slides
+*.md

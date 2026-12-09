@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Upload AgentBorder's secrets to Secret Manager. YOU run this (the values never pass through Claude):
+# Upload AgentBorder's secrets to Secret Manager (Cloud Run needs both API keys). Run it yourself:
 #   zsh deploy/secrets.sh
 # Reads API keys from .env and the signing keys from data/keys/ (created by the local gateway),
 # so passports and visas issued locally and in the cloud are signed by the same offices.

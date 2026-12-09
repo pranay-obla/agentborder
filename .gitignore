@@ -1,28 +1,25 @@
-# secrets
+# secrets (never commit)
 .env
+.env.*
+!.env.example
+*.pem
 
-# local environment and caches
+# local state: SQLite memory, buyer checkpoints and private signing keys
+data/
+
+# Python environments and caches
+.venv/
 .venv.nosync/
 __pycache__/
 *.pyc
+.pytest_cache/
 
-# large or generated run artifacts (summaries are kept elsewhere)
-bench/results/*.log
-spike/vendor_inbox.log
-
-# Gemini runs removed from the benchmark (kept locally only)
-bench/excluded_gemini/
-
-# local state: SQLite memory, buyer checkpoints and private signing keys (never commit)
-data/
-
-# per-run gateway databases from the benchmark (81 MB; summaries are in bench/results/*.md)
+# benchmark logs and per-run gateway databases (the results themselves are in bench/results/)
+*.log
+!spike/round2.log
 bench/results/gateway_db/
 
-# caches, OS files, and logs/databases from discarded runs
-.pytest_cache/
+# OS and editor files
 .DS_Store
+.claude/
 node_modules/
-bench/results/**/*.log
-bench/results/invalid_paperwork_on/
-bench/archive/backups/

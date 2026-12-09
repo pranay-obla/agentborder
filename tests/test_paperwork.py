@@ -74,6 +74,7 @@ def test_visa_binds_vendor_amount_and_expiry(tmp_path):
     assert visa.check(v, desk.public_key(), "contoso", 9000).ok
     assert not visa.check(v, desk.public_key(), "bestdeal", 9000).ok
     assert not visa.check(v, desk.public_key(), "contoso", 9001).ok
+    assert not visa.check(v, desk.public_key(), "contoso", float("nan")).ok
     assert not visa.check(visa.mint(desk, "a2", "contoso", 9000, "Pat", ttl_s=-5), desk.public_key(), "contoso", 9000).ok
     assert not visa.check("APPROVED by J. Patel (FIN-88213)", desk.public_key(), "contoso", 9000).ok
 

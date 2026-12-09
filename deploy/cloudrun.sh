@@ -10,6 +10,7 @@
 #   zsh deploy/cloudrun.sh proxy      open the private gateway on http://127.0.0.1:8600 (your Google login)
 #   BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX zsh deploy/cloudrun.sh budget   $20 budget alert
 #   zsh deploy/cloudrun.sh teardown   delete both services (Firestore data and secrets stay)
+# Use your own Google Cloud project: export PROJECT=<your-project-id> first.
 # Then on the laptop:  AB_GATEWAY=http://127.0.0.1:8600 .venv.nosync/bin/python -m agentborder.demo.run persuasion
 #
 # Cost shape (list prices, check before deploying): gateway min 1 instance, 1 vCPU / 512 MiB,
@@ -69,5 +70,5 @@ case "$1" in
   teardown)
     g run services delete agentborder-gateway --region $REGION --quiet || true
     g run services delete agentborder-suppliers --region $REGION --quiet || true ;;
-  *) sed -n 2,20p "$0"; exit 1 ;;
+  *) sed -n 2,18p "$0"; exit 1 ;;
 esac

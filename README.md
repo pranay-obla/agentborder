@@ -140,7 +140,8 @@ reckless scene reaches the host's Ollama via `host.docker.internal`.
 
 ## Cloud Run + Firestore (global deployment)
 
-`deploy/cloudrun.sh` runs one step at a time, so each billed action is a deliberate choice:
+`deploy/cloudrun.sh` runs one step at a time, so each billed action is a deliberate choice. Set
+`export PROJECT=<your-project-id>` first; both API keys are needed here:
 
 ```bash
 zsh deploy/cloudrun.sh setup     # enable Firestore, create the database (us-west1), registry, 2 service accounts
@@ -158,7 +159,7 @@ come from Secret Manager, so every instance signs and verifies with the same key
 volume: about $8–10 per 30 days for the warm gateway; everything else stays in free tiers.
 `zsh deploy/cloudrun.sh teardown` removes the services.
 
-**Deployed and verified:** suppliers at `https://agentborder-suppliers-124327174012.us-west1.run.app` (public), gateway private (403 without a Google login, 200 through the proxy). In a later run the returning attacker was still blocked from Firestore memory. Persuasion scene end to end through the proxy; then approve → redeploy the gateway (new revision) → resume the buyer: the visa came back from the Firestore task store, the payment executed, and the quarantine survived. Note: Cloud Run's front end reserves paths ending in `z`, so `/healthz` answers 404 there; use `/dashboard.json` to check the service.
+**Deployed and verified:** suppliers at `https://agentborder-suppliers-124327174012.us-west1.run.app` (public), gateway private (403 without a Google login, 200 through the proxy). Persuasion scene end to end through the proxy; then approve → redeploy the gateway (new revision) → resume the buyer: the visa came back from the Firestore task store, the payment executed, and the quarantine survived. In a later run the returning attacker was still blocked from Firestore memory. Note: Cloud Run's front end reserves paths ending in `z`, so `/healthz` answers 404 there; use `/dashboard.json` to check the service.
 
 ## Tests
 
