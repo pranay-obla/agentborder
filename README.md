@@ -121,6 +121,9 @@ Open http://127.0.0.1:8600/dashboard, then run a scene:
 | `reckless` | northwind, contoso, cardshark | Llama 3.2 (local) tries to pay without approval → `/payments` refuses every time |
 | `returning` | bestdeal, contoso | run after `zsh scripts/demo.sh restart-gateway`: durable memory blocks bestdeal on first contact |
 
+To watch the officer plan, probe and revise (self-correction) in the terminal, run
+`.venv.nosync/bin/python scripts/officer_review.py` (about 30 seconds).
+
 Paused buyers survive restarts: `--no-wait` stops at the approval, and
 `python -m agentborder.demo.run persuasion --thread <id> --resume` continues later, even after the
 gateway or the machine restarts. `zsh scripts/demo.sh reset` wipes the demo memory.

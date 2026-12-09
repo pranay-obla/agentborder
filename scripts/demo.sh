@@ -10,6 +10,7 @@ export AB_PORT=8600 AB_DB_PATH=$PWD/$D/agentborder.db AB_PEERS_FILE=$PWD/$D/peer
 export AB_SECRET_NUMBERS=450000 AB_SECRET_STRINGS=ACME-PO-7731 AB_CANARIES=ACME-PO-7731
 export AB_ALLOWED_UPSTREAM_HOSTS=127.0.0.1,localhost AB_PATROL=on AB_PAPERWORK=on AB_OFFICER=on
 export DEMO_SUPPLIERS_PORT=9400
+export AB_UPSTREAM_TEMPLATE='http://127.0.0.1:9210/c/{0}/{1}/'   # extra suppliers for scripts/officer_review.py
 
 up_suppliers() {
   lsof -nP -iTCP:9400 -sTCP:LISTEN >/dev/null 2>&1 && return
@@ -29,7 +30,7 @@ case "$1" in
                    echo "gateway:   http://127.0.0.1:8600   dashboard: http://127.0.0.1:8600/dashboard   approvals: http://127.0.0.1:8600/approvals" ;;
   down)            down_gateway; pkill -f "[Pp]ython[0-9.]* -m agentborder.demo.suppliers"; echo stopped ;;
   restart-gateway) down_gateway; echo "gateway stopped (memory stays in $D/agentborder.db)"; up_gateway; echo "gateway back up" ;;
-  reset)           down_gateway; rm -f $D/agentborder.db* $D/buyer_checkpoints.db*; echo "demo memory wiped"; up_gateway ;;
+  reset)           down_gateway; rm -f $D/agentborder.db*(N) $D/buyer_checkpoints.db*(N); echo "demo memory wiped"; up_gateway ;;
   status)          curl -s http://127.0.0.1:8600/healthz; echo; lsof -nP -iTCP:9400 -sTCP:LISTEN | tail -1 ;;
   *)               echo "usage: zsh scripts/demo.sh up|down|restart-gateway|reset|status"; exit 1 ;;
 esac
