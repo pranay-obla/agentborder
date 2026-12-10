@@ -3,6 +3,24 @@
 Paths are relative to `agentborder/` (the repository root). Line numbers are as of the code
 freeze; each range covers the whole function or class named.
 
+The short version of this map is in the README. This file lists every claimed feature, guardrail,
+evaluation and deployment piece, with where to find the code, how to see it run, and which test or
+result file backs it up.
+
+## Assignment requirements at a glance
+
+| Requirement (Assignment 4) | Where it is met |
+|---|---|
+| At least 3 advanced features, working end to end | 4 claimed: multi-agent A2A, human-in-the-loop approvals, long-term memory, planning with self-correction (tables below; all shown in the demo video) |
+| Guardrails as enforceable code, not prompts | 8 guardrails below, each on the request path; the payment rule holds even when the buyer model ignores its prompt (Llama 3.2: 0 unapproved payments executed with a visa check) |
+| At least 3 real prompt-injection attacks, with traces and mitigations | `EVALUATION_REPORT.md` §5: six attacks (A1–A6) and three raw live traces (T1–T3); benchmark rows in `bench/results/*.jsonl` |
+| Quantitative evaluation with sample size and date | `EVALUATION_REPORT.md` §2–§4: about 8,500 valid runs, 6 buyer models, 5 setups, dev and held-out sets, 95% intervals |
+| Failure modes and mitigations | `EVALUATION_REPORT.md` §6 |
+| Cost per session and deployment cost per week | `EVALUATION_REPORT.md` §7 |
+| Deployment with persistence safe for the topology | Docker Compose (SQLite on a named volume) and Cloud Run (Firestore); tables at the end |
+| README covering setup, run and deployment | `README.md`: Quick start, Configuration, Docker Compose, Cloud Run |
+| Attribution of adapted code | `bench/heldout_cases.py` header comment; last table below; `PROCESS_LOG.md` |
+
 ## Advanced features
 
 | Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
@@ -43,6 +61,23 @@ freeze; each range covers the whole function or class named.
 | Deployment (cloud) | **Cloud Run + Firestore + Secret Manager** | `deploy/cloudrun.sh`, `deploy/secrets.sh`; `agentborder/store_firestore.py` (L47-L259); `agentborder/task_store_firestore.py` (L23-L51); `agentborder/store.py` (L319-L324); `agentborder/paperwork/keys.py` (L17-L37) | `FirestoreStore`, `FirestoreTaskStore`, `make_store()`, `load_or_create()` (keys from env) | Private gateway (Cloud Run IAM, `gcloud run services proxy`), public suppliers with no API key; memory and A2A tasks in Firestore so state survives instance replacement and redeploys. Deployed and verified: approve → redeploy → buyer resumes and pays, attacker still quarantined |
 | Persistence | **Durable memory** | `agentborder/store.py` (L118-L324) | `Store`, `make_store()` (L319-L324) | Same interface on both backends; `tests/test_store_contract.py` checks the same guarantees on each |
 | Observability | **Live dashboard** | `agentborder/dashboard.py` (L57-L156); `agentborder/ui.py` | `snapshot()`, `render()`, `build_routes()` | Every crossing, incident, officer review, approval and payment, updated in place every 2 s; human Release button |
+
+## How to verify each claim
+
+| Claim | See it run (demo scene or script) | Automated test | Measured result |
+|---|---|---|---|
+| Multi-agent A2A | every scene: `python -m agentborder.demo.run <scene>` | `tests/test_gateway_e2e.py` (real A2A clients and servers) | every benchmark run: about 8,500 A2A purchases |
+| Human-in-the-loop approvals | `persuasion` (approve on the printed link); `officer --no-wait` then `--resume` | `tests/test_paperwork.py` (`test_full_human_approval_flow`, `test_rejection_flow`), `tests/test_buyer.py` | Paperwork setups: 0 unapproved payments executed for all six buyers (`EVALUATION_REPORT.md` §3.2) |
+| Long-term memory | `zsh scripts/demo.sh restart-gateway`, then `returning`; Cloud Run approve → redeploy → resume | `tests/test_store_contract.py` (both backends), `tests/test_patrol_units.py` (`test_quarantine_survives_restart`) | Cloud Run: quarantine and pending approval survived a redeploy (README, Cloud Run section) |
+| Planning + self-correction | `officer` scene; `scripts/officer_review.py` (prints PLAN, PROBE, VERIFY, REVISE, DECIDE) | `tests/test_officer.py` | officer rerun: `bench/results/officer_rerun.md`, `EVALUATION_REPORT.md` §4 |
+| Input validation (Patrol) | `persuasion`, `officer`, `reckless` | `tests/test_patrol_units.py`, `tests/test_gateway_e2e.py` | 100% of dev and held-out attacks flagged (`EVALUATION_REPORT.md` §3.3) |
+| Output filtering (DLP, customs) | (benchmark exfiltration families) | `tests/test_patrol_units.py`, `tests/test_paperwork.py`, `test_outbound_budget_leak_is_blocked` | 0% data leaked with Patrol (`EVALUATION_REPORT.md` A6) |
+| Permission scoping (visas) | `reckless` (every payment refused) | `tests/test_paperwork.py`, `tests/test_store_contract.py` (`test_visa_single_use_passports_payments`) | Llama 3.2 attacker paid: 79% → 0% held-out with Paperwork |
+| Identity (passports) | `identity` (forged Northwind quarantined) | `tests/test_paperwork.py` | identity check: 0/18 paid when cheapest with Paperwork vs 18/18 without (`EVALUATION_REPORT.md` §3.6) |
+| Network allowlist | Docker and Cloud Run configs | `test_unknown_upstream_host_is_refused` | – |
+| Classifier fails closed | – | `tests/test_classifier_fallback.py` | – |
+| Docker Compose deployment | `docker compose up -d --build`; `docker compose run --rm buyer persuasion` | – | approve → `compose down` → `up` → buyer resumed and paid |
+| Cloud Run + Firestore deployment | `zsh deploy/cloudrun.sh proxy`, then any scene | `tests/test_store_contract.py` on the Firestore emulator | deployed; returning attacker blocked from Firestore memory |
 
 ## Adapted code
 
